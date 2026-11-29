@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr" data-era="early-web">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" id="theme-color" content="#070a12">
+  <meta name="description" content="Bir tarih seç, o günün dünyasına gir. Teknoloji, oyun, film, müzik ve haberler tek bir yolculukta.">
+  <title>Zaman Makinesi</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <canvas id="stars"></canvas>
+    <div class="timegrid"></div>
+    <div class="glow a"></div>
+    <div class="glow b"></div>
+  </div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="wash" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <a class="skip" href="#app">İçeriğe geç</a>
+
+  <div id="app">
+    <header class="topbar">
+      <button type="button" class="logo" data-action="home">ZAMAN MAKİNESİ</button>
+      <button type="button" id="top-year" class="top-year" data-action="top" hidden>2005</button>
+      <span class="spacer"></span>
+      <button type="button" id="reselect" class="text-btn" data-action="reselect" hidden>
+        <span class="long">Tarihi değiştir</span>
+        <span class="short">Tarih</span>
+      </button>
+      <button type="button" class="text-btn" data-action="random">
+        <span class="long">Rastgele bir zamana git</span>
+        <span class="short">Rastgele</span>
+      </button>
+    </header>
+
+    <main>
+      <section id="portal" class="portal" aria-labelledby="portal-title">
+        <div class="portal-ring" aria-hidden="true"></div>
+        <div class="portal-inner">
+          <p class="kicker">Dijital bir portal</p>
+          <h1 id="portal-title" class="display" tabindex="-1">Geçmişe<br> Git.</h1>
+          <p class="sub">Bir tarih seç. O günün dünyasını keşfet.</p>
+
+          <div class="picker" id="picker">
+            <div class="pcol" data-part="day">
+              <span class="plabel">GÜN</span>
+              <button type="button" class="step" data-action="step" data-part="day" data-dir="1" aria-label="Günü artır"><span class="chev up"></span></button>
+              <button type="button" class="pvalue" id="val-day" data-action="open-part" data-part="day" aria-haspopup="dialog">29</button>
+              <button type="button" class="step" data-action="step" data-part="day" data-dir="-1" aria-label="Günü azalt"><span class="chev"></span></button>
+            </div>
+            <div class="pcol" data-part="month">
+              <span class="plabel">AY</span>
+              <button type="button" class="step" data-action="step" data-part="month" data-dir="1" aria-label="Ayı artır"><span class="chev up"></span></button>
+              <button type="button" class="pvalue" id="val-month" data-action="open-part" data-part="month" aria-haspopup="dialog">Kasım</button>
+              <button type="button" class="step" data-action="step" data-part="month" data-dir="-1" aria-label="Ayı azalt"><span class="chev"></span></button>
+            </div>
+            <div class="pcol" data-part="year">
+              <span class="plabel">YIL</span>
+              <button type="button" class="step" data-action="step" data-part="year" data-dir="1" aria-label="Yılı artır"><span class="chev up"></span></button>
+              <button type="button" class="pvalue" id="val-year" data-action="open-part" data-part="year" aria-haspopup="dialog">2005</button>
+              <button type="button" class="step" data-action="step" data-part="year" data-dir="-1" aria-label="Yılı azalt"><span class="chev"></span></button>
+            </div>
+          </div>
+
+          <p class="ago" id="ago" aria-live="polite"></p>
+
+          <div class="quick" role="group" aria-label="Hızlı seçimler">
+            <button type="button" class="chip" data-action="quick" data-quick="2000s" aria-pressed="false">2000'lere git</button>
+            <button type="button" class="chip" data-action="quick" data-quick="2010s" aria-pressed="false">2010'lara git</button>
+            <button type="button" class="chip" data-action="quick" data-quick="90s" aria-pressed="false">90'lara git</button>
+            <button type="button" class="chip" data-action="quick" data-quick="50" aria-pressed="false">50 yıl önce</button>
+            <button type="button" class="chip" data-action="quick" data-quick="100" aria-pressed="false">100 yıl önce</button>
+            <button type="button" class="chip" data-action="quick" data-quick="bce" aria-pressed="false">Milattan önce</button>
+          </div>
+
+          <button type="button" class="cta" id="launch" data-action="launch">
+            Zamanda Yolculuğa Başla <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="voyage" class="voyage" hidden aria-label="Seçilen tarihin dünyası">
+        <div id="stage">
+          <div id="swap"></div>
+          <section id="sec-compare" class="block wrap" aria-labelledby="compare-title"></section>
+        </div>
+
+        <section id="sec-calc" class="block wrap" aria-labelledby="calc-title">
+          <p class="sec-index">Uzaklık</p>
+          <h2 id="calc-title">Bir yıl söyle.</h2>
+          <p class="sec-intro">Makine yalnızca sayı saymaz. O yılın bugüne uzaklığını ve havasını söyler.</p>
+          <form id="calc-form" class="calc-form">
+            <label class="vh" for="calc-year">Yıl</label>
+            <input id="calc-year" class="calc-input" type="text" maxlength="16" placeholder="2005 veya MÖ 44" autocomplete="off" enterkeyhint="done">
+            <button type="submit" class="cta small">Uzaklığı ölç</button>
+          </form>
+          <div id="calc-out" class="calc-out" aria-live="polite"></div>
+          <button type="button" id="calc-go" class="ghost" data-action="calc-go" hidden>Bu yıla git</button>
+        </section>
+
+        <footer class="site-foot wrap">
+          <p>Kayıtlar bir yılın tamamı değil, o yılın ortak hafızasından seçilmiş bir odadır.</p>
+          <div class="foot-actions">
+            <button type="button" class="ghost" data-action="reselect">Yeni bir tarih seç</button>
+            <button type="button" class="ghost" data-action="random">Rastgele bir zamana git</button>
+          </div>
+        </footer>
+
+        <aside id="timeline" class="tl-dock" aria-label="Yıl durakları">
+          <p class="tl-caption" id="tl-caption">Duraklar</p>
+          <div class="tl-tools">
+            <button type="button" class="tl-arrow prev" data-tl="prev" aria-label="Önceki durak"><span class="chev"></span></button>
+            <div id="tl-scroll" class="tl-scroll" role="listbox" aria-label="Yıllar" tabindex="0"></div>
+            <button type="button" class="tl-arrow next" data-tl="next" aria-label="Sonraki durak"><span class="chev"></span></button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div id="overlay" class="overlay" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="overlay-date">
+    <p id="overlay-kicker" class="overlay-kicker"></p>
+    <p id="overlay-date" class="overlay-date"></p>
+    <p id="overlay-count" class="overlay-count" aria-hidden="true"></p>
+    <p id="overlay-go" class="overlay-go" hidden>ZAMAN YOLCULUĞU BAŞLIYOR</p>
+    <button type="button" class="text-btn skip-btn" data-action="skip">Geç</button>
+    <span class="overlay-bar" aria-hidden="true"></span>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="grab" aria-hidden="true"></div>
+      <header>
+        <h2 id="sheet-title">Gün</h2>
+        <button type="button" class="text-btn" data-action="sheet-close">Kapat</button>
+      </header>
+      <p id="sheet-note" class="sheet-note" hidden>Liste 1 yılına kadar iner. Milattan önceki duraklar en alttadır. İstediğin yılı da yazabilirsin.</p>
+      <label class="sheet-find" id="sheet-find" hidden>
+        <span class="vh">Yıl ara</span>
+        <input id="sheet-year-query" type="text" placeholder="2005 veya MÖ 44" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div id="sheet-list" class="sheet-list"></div>
+    </div>
+  </div>
+
+  <p id="live" class="vh" aria-live="polite"></p>
+  <noscript><p class="noscript">Bu deneyim JavaScript ile açılır. Tarihi seçebilmek için JavaScript’i etkinleştir.</p></noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/explorer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
